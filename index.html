@@ -1,0 +1,73 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head>
+<title>Estado de equipo</title>
+<meta name="claude:search" content="Consulta de estado de un equipo por serie: porcentaje descargado, pendientes, SPEC, componentes y plano hidráulico en PDF. Se abre con un código QR por serie.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#0F1B2D;--card:#16273f;--ln:#2c4366;--fg:#EAF0F9;--mu:#9FB2CC;--ok:#2FBF71;--mid:#F2B33D;--bad:#E5484D;--ac:#5AA9FF}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#EEF2F8;--card:#fff;--ln:#cfd9e8;--fg:#14233a;--mu:#55688a;--ac:#1d6fd6;color-scheme:light}}
+:root[data-theme="light"]{--bg:#EEF2F8;--card:#fff;--ln:#cfd9e8;--fg:#14233a;--mu:#55688a;--ac:#1d6fd6;color-scheme:light}
+:root{color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.w{max-width:980px;margin:0 auto;display:grid;gap:12px}
+.hd{border-radius:12px;padding:14px;border:1px solid var(--ln);background:var(--card);border-left:8px solid var(--mu)}
+.hd.ok{border-left-color:var(--ok)}.hd.mid{border-left-color:var(--mid)}.hd.bad{border-left-color:var(--bad)}
+.hd h1{margin:0;font-size:22px;letter-spacing:.02em}.hd .s{color:var(--mu);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+.ex{background:var(--mid);color:#222;font-weight:700;padding:6px 10px;border-radius:8px;font-size:12px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.k>div{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px;min-width:0}
+.k b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.k span{color:var(--mu);font-size:12px}
+.bar{height:10px;border-radius:6px;background:var(--ln);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.g>div{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px;min-width:0}
+.g small{color:var(--mu);display:block;margin-top:4px}
+.tb{display:flex;gap:6px;overflow-x:auto}
+.tb button{background:var(--card);color:var(--fg);border:1px solid var(--ln);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;white-space:nowrap}
+.tb button[aria-selected=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+.pn{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px;min-width:0}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}th{color:var(--mu);position:sticky;top:0;background:var(--card)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}tr.ns td:nth-child(11){color:var(--bad);font-weight:700}
+.sec{color:var(--ac);font-weight:700;margin:10px 0 2px;font-size:12px;letter-spacing:.05em}
+.ln{padding:3px 0;display:flex;gap:8px}.ln.off{opacity:.5}.obs{background:rgba(242,179,61,.15);border-radius:6px;padding:6px}
+iframe{width:100%;height:70vh;border:0;border-radius:8px;background:#fff}
+a.b{color:var(--ac)}input{background:var(--bg);color:var(--fg);border:1px solid var(--ln);border-radius:8px;padding:7px 10px;font:inherit;width:100%;box-sizing:border-box;margin-bottom:8px}
+.mu{color:var(--mu)}
+</style>
+<div class="w" id="r"><div class="pn mu">Cargando…</div></div>
+<script>
+const R=document.getElementById('r'),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=v=>v==null?'—':Math.round(v*100)+'%',cl=v=>v>=.9?'ok':v>=.5?'mid':'bad',co=v=>'var(--'+cl(v)+')';
+let D,tab='pend';
+async function load(){
+  const h=decodeURIComponent(location.hash.slice(1)).replace(/[^A-Za-z0-9-]/g,'');
+  if(!h){try{const r=await fetch('datos/index.json',{cache:'no-cache'});const ix=await r.json();
+    R.innerHTML='<div class="pn"><h2 style="margin:0 0 8px">Estado de equipo</h2><input id="sq" placeholder="Buscar serie o modelo…"><div id="sl"></div></div>';
+    const f=()=>{const q=document.getElementById('sq').value.toUpperCase();document.getElementById('sl').innerHTML=ix.series.filter(x=>!q||(x.serie+' '+x.eq).toUpperCase().includes(q)).map(x=>'<p style="margin:6px 0"><a class="b" href="#'+E(x.slug)+'"><b>'+E(x.serie)+'</b></a> <span class="mu">'+E(x.eq)+'</span></p>').join('')||'<div class="mu">Sin resultados.</div>'};
+    document.getElementById('sq').oninput=f;f()}catch(e){R.innerHTML='<div class="pn"><h2 style="margin:0 0 6px">Estado de equipo</h2><div class="mu">Escanea el código QR del equipo para ver su estado.</div></div>'}return}
+  try{const r=await fetch('datos/'+h+'.json',{cache:'no-cache'});if(!r.ok)throw 0;D=await r.json()}
+  catch(e){R.innerHTML='<div class="pn"><h2 style="margin:0 0 6px">Sin datos</h2><div class="mu">No hay información publicada para «'+E(h)+'». Pide que actualicen la página.</div></div>';return}
+  draw()}
+function draw(){const d=D,k=d.kpi,c=d.cab,f=new Date(d.generado);
+  R.innerHTML=(d.ejemplo?'<div class="ex">EJEMPLO: datos ficticios, no corresponden a un equipo real.</div>':'')+
+  `<div class="hd ${cl(k.pct)}"><h1>${E(d.serie)}</h1><div class="s"><span>${E(c.eq)}</span><span>${E(c.cli)}</span><span>${E(c.status)}</span>${c.ubic?'<span>Ubicación: '+E(c.ubic)+'</span>':''}${c.sup?'<span>Supervisor: '+E(c.sup)+'</span>':''}</div></div>
+  <div class="k"><div><span>Descargado</span><b style="color:${co(k.pct)}">${pc(k.pct)}</b><div class="bar"><i style="width:${k.pct*100}%;background:${co(k.pct)}"></i></div></div><div><span>Avance real</span><b>${c.av?Math.round(c.av)+'%':'—'}</b></div><div><span>Pendientes</span><b>${k.pend}</b></div><div><span>Con stock</span><b style="color:var(--ok)">${k.conStock}</b></div><div><span>Sin stock</span><b style="color:var(--bad)">${k.sinStock}</b></div></div>
+  <div class="g">${d.grp.filter(g=>g.pct!=null).map(g=>`<div><b>${E(g.n)}</b> <span style="float:right;color:${co(g.pct)};font-weight:700">${pc(g.pct)}</span><div class="bar"><i style="width:${g.pct*100}%;background:${co(g.pct)}"></i></div><small>${g.secs.map(s=>'Sec. '+E(s[0])+': '+pc(s[1])).join(' · ')}</small></div>`).join('')}</div>
+  <div class="tb" role="tablist">${[['pend','Pendientes ('+d.pend.total+')'],['spec','SPEC'],['comp','Componentes'],['plano','Planos'],['inc','Incidencias']].map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${tab===t[0]}">${t[1]}</button>`).join('')}</div>
+  <div class="pn" id="tp"></div><div class="mu" style="font-size:12px">Datos del ${isNaN(f)?'':f.toLocaleString('es-PE')}. Si necesitas algo más reciente, pide actualizar la página.</div>`;
+  R.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});panel()}
+function tbl(h,r,cls){return '<div class="sc"><table><thead><tr>'+h.map(x=>'<th>'+E(x)+'</th>').join('')+'</tr></thead><tbody>'+r.map(x=>'<tr'+(cls?cls(x):'')+'>'+x.map(v=>'<td'+(typeof v==='number'?' class="n"':'')+'>'+E(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function panel(){const p=document.getElementById('tp'),d=D;
+  if(tab==='pend'){let q='';p.innerHTML='<input id="fq" placeholder="Buscar material o texto…">'+'<div id="pt"></div>';
+    const f=()=>{const s=(document.getElementById('fq').value||'').toUpperCase();const r=d.pend.r.filter(x=>!s||(x[4]+' '+x[5]+' '+x[3]).toUpperCase().includes(s));document.getElementById('pt').innerHTML=(r.length?tbl(d.pend.h,r,x=>x[10]>0?'':' class="ns"'):'<div class="mu">Sin pendientes.</div>')+(d.pend.total>d.pend.r.length?'<div class="mu">Se muestran '+d.pend.r.length+' de '+d.pend.total+'.</div>':'')};
+    document.getElementById('fq').oninput=f;f()}
+  else if(tab==='spec'){if(!d.spec){p.innerHTML='<div class="mu">No hay SPEC publicada.</div>';return}let s='',h='';
+    p.innerHTML=Object.entries(d.spec.meta||{}).map(([a,b])=>'<span class="mu">'+E(a)+':</span> '+E(b)).join(' · ')+d.spec.lines.map(l=>{let o='';if(l.s!==s){s=l.s;o='<div class="sec">'+E(s)+'</div>'}return o+'<div class="ln'+(l.box&&!l.on?' off':'')+(/OBSERV/i.test(l.s)?' obs':'')+'"><span>'+(l.box?(l.on?'☑':'☐'):'•')+'</span><span>'+E(l.t)+'</span></div>'}).join('')}
+  else if(tab==='comp'){if(!d.comp.length){p.innerHTML='<div class="mu">No hay componentes publicados.</div>';return}
+    p.innerHTML=d.comp.map(m=>'<div class="sec">'+E(m.n)+' ('+m.total+')</div>'+tbl(m.h.map(x=>x.replace(/_/g,' ')),m.r)).join('')}
+  else if(tab==='inc'){p.innerHTML='<p><a class="b" href="libreta.html#'+encodeURIComponent(d.serie)+'">+ Reportar incidencia</a></p><div id="il" class="mu">Cargando…</div>';
+    fetch('incidencias_pc.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{const k=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');const r=(j.rows||[]).filter(x=>k(x.serie)===k(d.serie));
+      document.getElementById('il').innerHTML=r.length?r.map(x=>'<div class="ln"><span>'+(x.st==='Cerrado'?'✔':'•')+'</span><span><b>'+E(x.mod)+'</b> · '+E(x.dop||'')+(x.sec?' (Sec '+E(x.sec)+' · Op '+E(x.op)+')':'')+'<br>'+E(x.obs)+'<br><span class="mu">'+E(x.cr)+' · '+E(x.st)+(x.acc?' · Acción: '+E(x.acc):'')+(x.resp?' · '+E(x.resp):'')+'</span></span></div>').join(''):'Sin incidencias registradas para esta serie.'}).catch(()=>{document.getElementById('il').textContent='No hay incidencias publicadas.'})}
+  else{if(!d.planos.length){p.innerHTML='<div class="mu">No hay plano publicado.</div>';return}
+    p.innerHTML=d.planos.map(x=>'<div class="sec">'+E(x.n)+'</div><iframe src="'+E(x.f)+'" title="'+E(x.n)+'"></iframe><p><a class="b" target="_blank" href="'+E(x.f)+'">Abrir PDF en pantalla completa</a></p>').join('')}}
+addEventListener('hashchange',load);load();
+</script>
